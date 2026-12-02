@@ -1,59 +1,72 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Dokumentasi API: backend-test4 (Trip & Activity)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Kumpulan request untuk menguji backend yang mengelola **trip (perjalanan)** beserta **activity (aktivitas)** di dalamnya, lengkap dengan autentikasi pengguna.
 
-## About Laravel
+## Informasi Umum
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Base URL:** `http://localhost:8000/api`
+    
+- **Header wajib:** `Accept: application/json`
+    
+- **Autentikasi:** Bearer Token (didapat dari endpoint login). Kirim pada header `Authorization: Bearer` .
+    
+- **Format body:** JSON
+    
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1\. Autentikasi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Request | Method | Endpoint | Auth | Body |
+| --- | --- | --- | --- | --- |
+| register(a), register(b) | POST | `/register` | Tidak | `name`, `email`, `password`, `password_confirmation` |
+| login(a), login(b) | POST | `/login` | Tidak | `email`, `password` |
+| logout | POST | `/logout` | Bearer | Kosong |
 
-## Learning Laravel
+Akun (a) dan (b) dipakai untuk menguji dua pengguna berbeda, misalnya untuk memeriksa hak akses atas trip milik pengguna lain.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Contoh body register:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+``` json
+{
+  "name": "zuhair",
+  "email": "zuhair@test.com",
+  "password": "password123",
+  "password_confirmation": "password123"
+}
 
-## Laravel Sponsors
+ ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 2\. Trip
 
-### Premium Partners
+| Request | Method | Endpoint | Auth | Keterangan |
+| --- | --- | --- | --- | --- |
+| trip-store | POST | `/trips` | Bearer | Membuat trip baru |
+| trip-index | GET | `/trips` | Bearer | Daftar trip milik pengguna |
+| trip-index/public | GET | `/trips/public` | Tidak | Daftar trip yang bersifat publik |
+| trip-show{id} | GET | `/trips/{id}` | Bearer | Detail satu trip |
+| trip-update{id} | PUT | `/trips/{id}` | Bearer | Mengubah trip, contoh body: `{"title": "Go To Bromo [update]"}` |
+| trip-duplicate{id} | POST | `/trips/{id}/duplicate` | Bearer | Menggandakan trip |
+| trip-confirm{id} | POST | `/trips/{id}/confirm` | Bearer | Mengonfirmasi trip |
+| trip-delete{id} | DELETE | `/trips/{id}` | Bearer | Menghapus trip |
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 3\. Activity
 
-## Contributing
+| Request | Method | Endpoint | Auth | Keterangan |
+| --- | --- | --- | --- | --- |
+| activity-store | POST | `/trips/{tripId}/activities` | Bearer | Menambah activity ke trip |
+| activity-index | GET | `/trips/{tripId}/activities` | Bearer | Daftar activity dalam trip |
+| activity-update{id} | PUT | `/activities/{id}` | Bearer | Mengubah activity |
+| activity-delete{id} | DELETE | `/activities/{id}` | Bearer | Menghapus activity |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Alur Penggunaan yang Disarankan
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. `register(a)` lalu `login(a)`, simpan token yang diterima.
+    
+2. `trip-store` untuk membuat trip, lalu `activity-store` untuk menambah activity.
+    
+3. `trip-index`, `trip-show{id}`, `activity-index` untuk melihat data.
+    
+4. `trip-update{id}`, `activity-update{id}`, `trip-duplicate{id}`, `trip-confirm{id}` untuk mengubah data.
+    
+5. `activity-delete{id}`, `trip-delete{id}` untuk menghapus data.
+    
+6. `logout` untuk mengakhiri sesi.
